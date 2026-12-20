@@ -35,7 +35,13 @@ input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var
  <div class="btnrow"><button class="btn" id="prev">← Previous</button><button class="btn primary" id="next">Next day →</button></div>
 </section>
 <section id="calendar" class="tabs"><div class="card"><h2>30-DAY QUEST MAP</h2><p class="notice">Select a day to open its mission. Green outlines indicate all daily quests completed.</p><div class="grid" id="dayGrid"></div></div><div class="card"><h3>ROTATION</h3><p class="notice">PUSH → PULL → LEGS + CORE → CONDITIONING → RECOVERY & REVIEW. Repeat for six cycles.</p></div></section>
-<section id="status" class="tabs"><div class="card"><h2>HUNTER ATTRIBUTES</h2><p class="notice">These are habit indicators based on quest completion, not medical or body measurements.</p><div id="attributes"></div></div><div class="card"><h3>ACHIEVEMENTS</h3><p id="achievements" class="notice"></p></div><div class="card"><h3>REMINDER PREFERENCE</h3><div class="row"><label for="reminder">Daily reminder</label><input id="reminder" type="time" value="16:00"></div><button class="btn primary" id="saveReminder" style="margin-top:10px">Save reminder preference</button><button class="btn" id="enableNotif" style="margin:10px 0 0 6px">Enable notifications</button><p class="notice" id="reminderInfo">Browser notifications can be checked while the app is open. Reliable alerts while closed require a native Android wrapper or push service.</p></div><div class="card"><h3>DATA</h3><div class="btnrow"><button class="btn" id="export">Export progress</button><button class="btn" id="reset">Reset season</button></div></div></section>
+<section id="status" class="tabs"><div class="card"><h2>HUNTER ATTRIBUTES</h2><p class="notice">These are habit indicators based on quest completion, not medical or body measurements.</p><div id="attributes"></div></div><div class="card"><h3>ACHIEVEMENTS</h3><p id="achievements" class="notice"></p></div><div class="card"><h3>REMINDER PREFERENCE</h3><div class="row"><label for="reminder">Daily reminder</label><input id="reminder" type="time" value="16:00"></div><button class="btn primary" id="saveReminder" style="margin-top:10px">Save reminder preference</button><button class="btn" id="enableNotif" style="margin:10px 0 0 6px">Enable notifications</button><p class="notice" id="reminderInfo">Browser notifications can be checked while the app is open. Reliable alerts while closed require a native Android wrapper or push service.</p></div><div class="card"><h3>DATA</h3><div class="btnrow">
+  <button class="btn" id="export">Export Backup</button>
+  <button class="btn primary" id="import">Import Backup</button>
+  <button class="btn" id="restoreSafety">Restore Safety Backup</button>
+  <button class="btn" id="reset">Reset season</button>
+</div>
+<input type="file" id="importFile" accept=".json,application/json" class="hidden"></div></section>
 <section id="library" class="tabs"><div class="card"><h2>EXERCISE LIBRARY</h2><p class="notice">Use a comfortable variation, smooth technique and controlled effort. Skip any movement that causes pain or feels unfamiliar until you have learned it safely.</p><div id="exerciseLibrary"></div></div></section>
 <div class="footer">ASCENSION V2 · 30-DAY SEASON · CONSISTENCY OVER EXHAUSTION</div>
 </main> 
@@ -98,6 +104,107 @@ $('export').onclick=async()=>{
     alert('Backup failed: '+error.message);
   }
 };
+ 
+const validBackup = data => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+
+  if (!Number.isInteger(data.day) || data.day < 1 || data.day > 30) return false;
+
+  if (!data.checks || typeof data.checks !== 'object' || Array.isArray(data.checks)) return false;
+  if (!data.feel || typeof data.feel !== 'object' || Array.isArray(data.feel)) return false;
+
+  if (typeof data.reminder !== 'string' ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(data.reminder)) return false;
+
+  if (typeof data.lastReminderDate !== 'string') return false;
+
+  for (const [key, value] of Object.entries(data.checks)) {
+    const match = /^([1-9]|[12]\d|30):(\d+)$/.exec(key);
+    if (!match || typeof value !== 'boolean') return false;
+
+    const day = Number(match[1]);
+    const index = Number(match[2]);
+
+    if (index >= tasks(day).length) return false;
+  }
+
+  for (const [day, feeling] of Object.entries(data.feel)) {
+    if (!/^(?:[1-9]|[12]\d|30)$/.test(day)) return false;
+    if (!['good', 'tired', 'sore', 'unwell'].includes(feeling)) return false;
+  }
+
+  return true;
+};
+
+const importFile = $('importFile');
+
+$('import').onclick = () => importFile.click();
+
+importFile.onchange = async () => {
+  const file = importFile.files?.[0];
+  if (!file) return;
+
+  try {
+    const imported = JSON.parse(await file.text());
+
+    if (!validBackup(imported)) {
+      throw new Error('Invalid ASCENSION backup file.');
+    }
+
+    if (!confirm('Restore this backup? Your current progress will be replaced. A safety backup will be created first.')) {
+      return;
+    }
+
+    // Save current progress before restoring
+    localStorage.setItem('ascension-v2-safety-backup', JSON.stringify(state));
+
+    // Save imported progress
+    localStorage.setItem('ascension-v2', JSON.stringify(imported));
+
+    state = imported;
+    render();
+    checkReminder();
+
+    alert('ASCENSION backup restored successfully!');
+  } catch (error) {
+    alert('Restore failed: ' + error.message);
+  } finally {
+    importFile.value = '';
+  }
+};
+
+$('restoreSafety').onclick = () => {
+  try {
+    const raw = localStorage.getItem('ascension-v2-safety-backup');
+
+    if (!raw) {
+      alert('No safety backup available.');
+      return;
+    }
+
+    const backup = JSON.parse(raw);
+
+    if (!validBackup(backup)) {
+      alert('Safety backup is invalid.');
+      return;
+    }
+
+    if (!confirm('Restore your previous progress from the safety backup?')) return;
+
+    // Keep the current progress as the new safety backup
+    localStorage.setItem('ascension-v2-safety-backup', JSON.stringify(state));
+    localStorage.setItem('ascension-v2', JSON.stringify(backup));
+
+    state = backup;
+    render();
+    checkReminder();
+
+    alert('Safety backup restored successfully!');
+  } catch (error) {
+    alert('Safety restore failed: ' + error.message);
+  }
+};
+
 $('reset').onclick=()=>{if(confirm('Reset all saved Season 01 progress? Export first if you want a backup.')){state={day:1,checks:{},feel:{},reminder:'16:00',lastReminderDate:''};save();render()}};
 $('exerciseLibrary').innerHTML=library.map(x=>`<div class="exercise"><b>${x[0]}</b><p>${x[1]} · ${x[2]}</p></div>`).join('');
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register('./sw.js').catch(()=>{});
