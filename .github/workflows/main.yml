@@ -42,7 +42,7 @@ jobs:
 
           cat > capacitor.config.json <<'EOF'
           {
-             "appId": "com.ascension.app.new",
+             "appId": "com.ascension.app.second",
             "appName": "ASCENSION",
             "webDir": "www"
           }
