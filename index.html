@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171719"><meta name="description" content="ASCENSION — 30-day real-life hunter training and habit system">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ASCENSION · Season 01</title>
+<style>
+:root{--bg:#111113;--panel:#1d1d20;--panel2:#29292d;--line:#39393e;--text:#f7f3f1;--muted:#aaa4a2;--red:#d9363e;--red2:#8e2229;--green:#39b982;--gold:#e9b95a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;color:inherit}.app{max-width:760px;margin:auto;padding:14px 14px 90px}
+header{background:linear-gradient(135deg,#201719,#4a2024 70%,#181719);border:1px solid #633137;border-radius:18px;padding:18px;margin:4px 0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{font-size:10px;letter-spacing:2px;color:#ffaaa9}.brand{font-size:28px;font-weight:950;letter-spacing:2px}.sub{font-size:12px;color:#e5c7c6}.rank{text-align:right}.rank b{font-size:28px;color:#ff9696}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:3px}
+.progress{height:8px;background:#56383a;border-radius:9px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:var(--red);width:0}
+nav{display:flex;gap:7px;overflow:auto;margin:12px 0}nav button,.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 12px;font-size:13px;white-space:nowrap}nav button.active,.btn.primary{background:var(--red2);border-color:var(--red2)}
+h2{font-size:20px;margin:8px 0}h3{font-size:15px;margin:0 0 9px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{font-size:11px;background:#59272c;padding:5px 8px;border-radius:7px;color:#ffdada}.card{margin:10px 0}.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{accent-color:var(--red);width:19px;height:19px;flex-shrink:0;margin-top:1px}.task label{flex:1}.task small{display:block;color:var(--muted);margin-top:3px;font-size:11px}.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.day{padding:10px 0;text-align:center;border:1px solid var(--line);border-radius:9px;background:var(--panel);font-size:12px}.day.selected{background:var(--red2);border-color:var(--red)}.day.done{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}.tabs{display:none}.tabs.active{display:block}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow .btn{flex:1}.choice{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.choice button.selected{border-color:var(--gold);color:var(--gold)}.notice{font-size:12px;color:var(--muted);line-height:1.5}.exercise{padding:8px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.exercise b{font-size:13px}.exercise p{margin:4px 0 0;color:var(--muted);font-size:12px}.hidden{display:none!important}.footer{color:var(--muted);font-size:11px;text-align:center;margin:24px 0}
+input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(10,1fr)}}
+</style>
+</head>
+<body><main class="app">
+<header>
+ <div class="top"><div><div class="eyebrow">REAL LIFE TRAINING SYSTEM</div><div class="brand">ASCENSION</div><div class="sub">IPPO EDITION · SEASON 01</div></div><div class="rank"><small>HUNTER RANK</small><br><b id="rank">E</b><div class="sub">LEVEL <span id="level">1</span></div></div></div>
+ <div class="row" style="margin-top:18px;font-size:11px"><span>SEASON PROGRESS</span><span id="seasonText">DAY 1 / 30</span></div><div class="progress"><span id="seasonBar"></span></div>
+</header>
+<section class="stats">
+ <div class="stat"><small>TOTAL XP</small><strong id="xp">0</strong></div><div class="stat"><small>QUESTS DONE</small><strong id="done">0</strong></div><div class="stat"><small>FULL DAYS</small><strong id="daysDone">0</strong></div>
+</section>
+<nav><button class="active" data-tab="quests">Daily quests</button><button data-tab="calendar">Calendar</button><button data-tab="status">Hunter status</button><button data-tab="library">Exercise library</button></nav>
+<section id="quests" class="tabs active">
+ <div class="row"><div><div class="muted" style="font-size:11px">CURRENT MISSION</div><h2 id="dayTitle">DAY 1 · PUSH</h2></div><span class="tag" id="missionTag">STRENGTH</span></div>
+ <div class="card"><div class="row"><b style="font-size:13px">Mission completion</b><b id="percent">0%</b></div><div class="progress" style="background:var(--line)"><span id="dayBar"></span></div><p id="missionDesc" class="notice"></p></div>
+ <div class="card"><h3>SYSTEM QUESTS</h3><div id="taskList"></div><div class="row" style="font-size:12px;padding-top:10px"><span class="muted">XP earned today</span><b id="todayXP">0 XP</b></div></div>
+ <div class="card"><h3>ADAPTIVE RECOVERY CHECK</h3><p class="notice">Choose how you feel. This adjusts the next training suggestion; it never rewards pushing through pain or illness.</p><div class="choice" id="recoveryChoices"><button class="btn" data-feel="good">Good</button><button class="btn" data-feel="tired">Tired</button><button class="btn" data-feel="sore">More sore</button><button class="btn" data-feel="unwell">Unwell</button></div><p id="recoveryAdvice" class="notice" aria-live="polite">No check-in yet.</p></div>
+ <div class="btnrow"><button class="btn" id="prev">← Previous</button><button class="btn primary" id="next">Next day →</button></div>
+</section>
+<section id="calendar" class="tabs"><div class="card"><h2>30-DAY QUEST MAP</h2><p class="notice">Select a day to open its mission. Green outlines indicate all daily quests completed.</p><div class="grid" id="dayGrid"></div></div><div class="card"><h3>ROTATION</h3><p class="notice">PUSH → PULL → LEGS + CORE → CONDITIONING → RECOVERY & REVIEW. Repeat for six cycles.</p></div></section>
+<section id="status" class="tabs"><div class="card"><h2>HUNTER ATTRIBUTES</h2><p class="notice">These are habit indicators based on quest completion, not medical or body measurements.</p><div id="attributes"></div></div><div class="card"><h3>ACHIEVEMENTS</h3><p id="achievements" class="notice"></p></div><div class="card"><h3>REMINDER PREFERENCE</h3><div class="row"><label for="reminder">Daily reminder</label><input id="reminder" type="time" value="16:00"></div><button class="btn primary" id="saveReminder" style="margin-top:10px">Save reminder preference</button><button class="btn" id="enableNotif" style="margin:10px 0 0 6px">Enable notifications</button><p class="notice" id="reminderInfo">Browser notifications can be checked while the app is open. Reliable alerts while closed require a native Android wrapper or push service.</p></div><div class="card"><h3>DATA</h3><div class="btnrow"><button class="btn" id="export">Export progress</button><button class="btn" id="reset">Reset season</button></div></div></section>
+<section id="library" class="tabs"><div class="card"><h2>EXERCISE LIBRARY</h2><p class="notice">Use a comfortable variation, smooth technique and controlled effort. Skip any movement that causes pain or feels unfamiliar until you have learned it safely.</p><div id="exerciseLibrary"></div></div></section>
+<div class="footer">ASCENSION V2 · 30-DAY SEASON · CONSISTENCY OVER EXHAUSTION</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const rotations=[
+{type:'PUSH',desc:'Chest · shoulders · triceps',items:[['Warm-up','5–7 min easy movement'],['Push-ups or incline push-ups','2 × 6–10'],['Dumbbell floor press','2 × 8–12'],['Dumbbell overhead press','2 × 8–10'],['Lateral raises','2 × 10–12'],['Overhead triceps extension','2 × 10–12'],['Hanuman Dand (optional skill)','1 × 3 only if technique is familiar and comfortable']]},
+{type:'PULL',desc:'Back · biceps · forearms',items:[['Warm-up','5–7 min'],['One-arm dumbbell row','2 × 8–12 each side'],['Resistance-tube row','2 × 10–12'],['Reverse fly','2 × 8–10'],['Dumbbell biceps curl','2 × 8–12'],['Hammer curl','2 × 8–10'],['Hand gripper','1–2 × 8–10 controlled reps']]},
+{type:'LEGS + CORE',desc:'Legs · calves · trunk stability',items:[['Warm-up','5–7 min'],['Goblet squat','2 × 8–12'],['Supported split squat','2 × 6–8 each side'],['Glute bridge','2 × 10–12'],['Calf raise','2 × 12–15'],['Dead bug','2 × 6–8 each side'],['Plank','2 × 15–25 seconds']]},
+{type:'CONDITIONING',desc:'Stamina · coordination · mobility',items:[['Brisk walk or easy jog','15–20 min, conversational pace'],['Shadowboxing','3 × 1 min, light technique only'],['Footwork practice','3 × 1 min'],['Gentle mobility','5–10 min']]},
+{type:'RECOVERY',desc:'Rest · reflection · adaptation',items:[['Recovery day','No demanding workout'],['Optional easy walk','10–20 min'],['Gentle mobility','Only if comfortable'],['Review','Sleep, energy, soreness and technique'],['Prepare','Set up tomorrow’s tasks']]}
+];
+const extra=[['Study quest','Banking / college study','50'],['Communication quest','English + Gujarati practice','25'],['Lifestyle quest','Meals, hydration and tomorrow preparation','25']];
+const library=[['Push-up / incline push-up','Chest, shoulders and triceps','Choose a variation that allows steady reps; stop when form changes.'],['Dumbbell floor press','Chest and triceps','Keep wrists comfortable and lower with control.'],['Overhead press','Shoulders and triceps','Use a manageable load; avoid leaning back.'],['Lateral raise','Side shoulders','Light weight, no swinging.'],['One-arm row','Back and biceps','Support your body and pull smoothly.'],['Resistance-tube row','Back','Check the tube and anchor; keep it away from your face.'],['Reverse fly','Upper back','Use light resistance and a comfortable hinge.'],['Biceps / hammer curls','Arms and forearms','Keep elbows steady; avoid swinging.'],['Goblet squat','Legs','Use a comfortable depth and stable stance.'],['Supported split squat','Legs and balance','Use support and a comfortable range.'],['Glute bridge','Glutes','Move smoothly without over-arching.'],['Dead bug / plank','Core','Breathe steadily; shorten the set if form changes.'],['Hanuman Dand','Movement skill','Learn the technique first; do not force range or repetitions.'],['Shadowboxing / footwork','Coordination','Light, non-contact practice; no sparring or hard impacts.']];
+let state={day:1,checks:{},feel:{},reminder:'16:00',lastReminderDate:''};
+try{state={...state,...JSON.parse(localStorage.getItem('ascension-v2')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('ascension-v2',JSON.stringify(state))}catch(e){}};
+const rot=d=>rotations[(d-1)%5],boss=d=>d%5===0;
+const tasks=d=>[...rot(d).items.map(x=>({name:x[0]+' · '+x[1],xp:0})),...extra.map(x=>({name:x[0]+' · '+x[1],xp:+x[2]})),...(boss(d)?[{name:'Boss review · technique, consistency and recovery',xp:100}]:[])];
+const k=(d,i)=>d+':'+i,has=(d,i)=>!!state.checks[k(d,i)];
+const dayFull=d=>tasks(d).every((t,i)=>has(d,i));
+const totals=()=>{let xp=0,done=0;for(let d=1;d<=30;d++)tasks(d).forEach((t,i)=>{if(has(d,i)){xp+=t.xp;done++}});return {xp,done,days:Array.from({length:30},(_,i)=>i+1).filter(dayFull).length}};
+const progression=d=>{let w=Math.ceil(d/5);return ['Learn form; keep 3–4 good reps in reserve.','Add 1–2 reps only if form and recovery are good.','Optional third set on selected movements if fully recovered.','Maintain quality; reduce volume if tired.','Prioritise smooth controlled repetitions.','Consolidate and compare technique; no max-effort testing.'][Math.min(w-1,5)]};
+function render(){
+let d=state.day,r=rot(d),ts=tasks(d),n=ts.filter((t,i)=>has(d,i)).length,p=Math.round(n/ts.length*100),t=totals();
+$('dayTitle').textContent=`DAY ${d} · ${r.type}`;$('missionTag').textContent=r.type;$('missionDesc').textContent=r.desc+' · '+progression(d);
+$('taskList').innerHTML=ts.map((x,i)=>`<div class="task"><input type="checkbox" data-i="${i}" id="q${i}" ${has(d,i)?'checked':''}><label for="q${i}">${x.name}<small>${x.xp?`+${x.xp} XP`:'Training item · part of today’s mission'}</small></label></div>`).join('');
+$('taskList').querySelectorAll('input').forEach(el=>el.onchange=()=>{state.checks[k(d,+el.dataset.i)]=el.checked;save();render()});
+$('percent').textContent=p+'%';$('dayBar').style.width=p+'%';$('todayXP').textContent=ts.reduce((s,x,i)=>s+(has(d,i)?x.xp:0),0)+' XP';
+$('xp').textContent=t.xp;$('done').textContent=t.done;$('daysDone').textContent=t.days;$('rank').textContent=t.xp>=3500?'B':t.xp>=2200?'C':t.xp>=1000?'D':'E';$('level').textContent=1+Math.floor(t.xp/500);
+$('seasonText').textContent=`DAY ${d} / 30`;$('seasonBar').style.width=(t.days/30*100)+'%';
+$('dayGrid').innerHTML=Array.from({length:30},(_,i)=>{let x=i+1;return `<button class="day ${x===d?'selected':''} ${dayFull(x)?'done':''}" data-day="${x}">${x}</button>`}).join('');
+$('dayGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.day=+b.dataset.day;save();render();tab('quests')});
+const advice={good:'Good recovery: follow the planned session at comfortable effort.',tired:'Tired: reduce sets or choose a gentle recovery session. Do not add difficulty.',sore:'More soreness: skip demanding work for the sore area; choose gentle movement or rest.',unwell:'Unwell: skip training and prioritise rest. Resume only when well.'};
+$('recoveryAdvice').textContent=state.feel[d]?advice[state.feel[d]]:'No check-in yet.';
+$('recoveryChoices').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',state.feel[d]===b.dataset.feel));
+$('prev').disabled=d===1;$('next').disabled=d===30;
+$('attributes').innerHTML=[['Strength',0],['Stamina',1],['Agility',2],['Discipline',3],['Knowledge',4],['Focus',5]].map(([name,offset])=>{let value=Math.min(100,Math.round(t.days/30*100)+offset*2);return `<div style="margin:13px 0"><div class="row" style="font-size:13px"><b>${name}</b><span class="muted">${value}%</span></div><div class="progress" style="background:var(--line)"><span style="width:${value}%"></span></div></div>`}).join('');
+$('achievements').textContent=t.days>=30?'Season 01 complete! Review your progress before starting the next season.':t.days>=7?'Consistency achievement unlocked: 7 completed days.':t.days>=1?'First step recorded. Keep building steadily.':'Complete your first daily mission to unlock an achievement.';
+$('reminder').value=state.reminder||'16:00';
+}
+function tab(name){document.querySelectorAll('.tabs').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('prev').onclick=()=>{state.day=Math.max(1,state.day-1);save();render()};$('next').onclick=()=>{state.day=Math.min(30,state.day+1);save();render()};
+$('recoveryChoices').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.feel[state.day]=b.dataset.feel;save();render()});
+$('saveReminder').onclick=()=>{state.reminder=$('reminder').value||'16:00';save();$('reminderInfo').textContent='Saved reminder preference: '+state.reminder+'. The app can show an alert while open; background alerts need native Android support.';checkReminder()};
+$('enableNotif').onclick=async()=>{if(!('Notification'in window)){alert('Notifications are not supported in this browser.');return}let p=await Notification.requestPermission();$('reminderInfo').textContent=p==='granted'?'Notifications enabled. Reminder checks occur while this app is open.':'Notification permission was not granted.';checkReminder()};
+function checkReminder(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date(),[h,m]=(state.reminder||'16:00').split(':').map(Number),today=now.toDateString();if(now.getHours()*60+now.getMinutes()>=h*60+m&&state.lastReminderDate!==today){new Notification('ASCENSION · Daily Quest',{body:'Your Day '+state.day+' mission is ready. Train with good technique and listen to recovery.'});state.lastReminderDate=today;save()}}
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ascension-progress.json';a.click();URL.revokeObjectURL(a.href)};
+$('reset').onclick=()=>{if(confirm('Reset all saved Season 01 progress? Export first if you want a backup.')){state={day:1,checks:{},feel:{},reminder:'16:00',lastReminderDate:''};save();render()}};
+$('exerciseLibrary').innerHTML=library.map(x=>`<div class="exercise"><b>${x[0]}</b><p>${x[1]} · ${x[2]}</p></div>`).join('');
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();checkReminder();setInterval(checkReminder,60000);
+})();
+</script>
+</body></html>

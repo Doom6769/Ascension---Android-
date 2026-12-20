@@ -1,0 +1,10 @@
+{
+  "name": "ASCENSION \u2014 Ippo Edition",
+  "short_name": "ASCENSION",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111113",
+  "theme_color": "#171719",
+  "description": "30-day adaptive real-life hunter training system",
+  "icons": []
+}
