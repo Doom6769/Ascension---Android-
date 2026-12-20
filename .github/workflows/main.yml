@@ -31,8 +31,13 @@ jobs:
           mkdir -p www
           cp index.html manifest.webmanifest sw.js www/
           npm init -y
-          npm install @capacitor/core @capacitor/android
-          npm install --save-dev @capacitor/cli
+          npm install @capacitor/core @capacitor/android @capacitor/filesystem @capacitor/share
+          npm install --save-dev @capacitor/cli esbuild
+
+          cp native-backup.js www/ .
+
+          npx esbuild native-backup.js --bundle --platform=browser --format=iife --outfile=www/native-backup.bundle.js
+
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.ascension.app",
