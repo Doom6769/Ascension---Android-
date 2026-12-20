@@ -38,7 +38,8 @@ input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var
 <section id="status" class="tabs"><div class="card"><h2>HUNTER ATTRIBUTES</h2><p class="notice">These are habit indicators based on quest completion, not medical or body measurements.</p><div id="attributes"></div></div><div class="card"><h3>ACHIEVEMENTS</h3><p id="achievements" class="notice"></p></div><div class="card"><h3>REMINDER PREFERENCE</h3><div class="row"><label for="reminder">Daily reminder</label><input id="reminder" type="time" value="16:00"></div><button class="btn primary" id="saveReminder" style="margin-top:10px">Save reminder preference</button><button class="btn" id="enableNotif" style="margin:10px 0 0 6px">Enable notifications</button><p class="notice" id="reminderInfo">Browser notifications can be checked while the app is open. Reliable alerts while closed require a native Android wrapper or push service.</p></div><div class="card"><h3>DATA</h3><div class="btnrow"><button class="btn" id="export">Export progress</button><button class="btn" id="reset">Reset season</button></div></div></section>
 <section id="library" class="tabs"><div class="card"><h2>EXERCISE LIBRARY</h2><p class="notice">Use a comfortable variation, smooth technique and controlled effort. Skip any movement that causes pain or feels unfamiliar until you have learned it safely.</p><div id="exerciseLibrary"></div></div></section>
 <div class="footer">ASCENSION V2 · 30-DAY SEASON · CONSISTENCY OVER EXHAUSTION</div>
-</main>
+</main> 
+ <script src="./native-backup.bundle.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -52,7 +53,8 @@ const rotations=[
 const extra=[['Study quest','Banking / college study','50'],['Communication quest','English + Gujarati practice','25'],['Lifestyle quest','Meals, hydration and tomorrow preparation','25']];
 const library=[['Push-up / incline push-up','Chest, shoulders and triceps','Choose a variation that allows steady reps; stop when form changes.'],['Dumbbell floor press','Chest and triceps','Keep wrists comfortable and lower with control.'],['Overhead press','Shoulders and triceps','Use a manageable load; avoid leaning back.'],['Lateral raise','Side shoulders','Light weight, no swinging.'],['One-arm row','Back and biceps','Support your body and pull smoothly.'],['Resistance-tube row','Back','Check the tube and anchor; keep it away from your face.'],['Reverse fly','Upper back','Use light resistance and a comfortable hinge.'],['Biceps / hammer curls','Arms and forearms','Keep elbows steady; avoid swinging.'],['Goblet squat','Legs','Use a comfortable depth and stable stance.'],['Supported split squat','Legs and balance','Use support and a comfortable range.'],['Glute bridge','Glutes','Move smoothly without over-arching.'],['Dead bug / plank','Core','Breathe steadily; shorten the set if form changes.'],['Hanuman Dand','Movement skill','Learn the technique first; do not force range or repetitions.'],['Shadowboxing / footwork','Coordination','Light, non-contact practice; no sparring or hard impacts.']];
 let state={day:1,checks:{},feel:{},reminder:'16:00',lastReminderDate:''};
-try{state={...state,...JSON.parse(localStorage.getItem('ascension-v2')||'{}')}}catch(e){}
+try{state={...state,...JSON.parse(localStorage.getItem('ascension-v2')||'{}')}
+   }catch(e){}
 const save=()=>{try{localStorage.setItem('ascension-v2',JSON.stringify(state))}catch(e){}};
 const rot=d=>rotations[(d-1)%5],boss=d=>d%5===0;
 const tasks=d=>[...rot(d).items.map(x=>({name:x[0]+' · '+x[1],xp:0})),...extra.map(x=>({name:x[0]+' · '+x[1],xp:+x[2]})),...(boss(d)?[{name:'Boss review · technique, consistency and recovery',xp:100}]:[])];
@@ -85,10 +87,20 @@ $('recoveryChoices').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.
 $('saveReminder').onclick=()=>{state.reminder=$('reminder').value||'16:00';save();$('reminderInfo').textContent='Saved reminder preference: '+state.reminder+'. The app can show an alert while open; background alerts need native Android support.';checkReminder()};
 $('enableNotif').onclick=async()=>{if(!('Notification'in window)){alert('Notifications are not supported in this browser.');return}let p=await Notification.requestPermission();$('reminderInfo').textContent=p==='granted'?'Notifications enabled. Reminder checks occur while this app is open.':'Notification permission was not granted.';checkReminder()};
 function checkReminder(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date(),[h,m]=(state.reminder||'16:00').split(':').map(Number),today=now.toDateString();if(now.getHours()*60+now.getMinutes()>=h*60+m&&state.lastReminderDate!==today){new Notification('ASCENSION · Daily Quest',{body:'Your Day '+state.day+' mission is ready. Train with good technique and listen to recovery.'});state.lastReminderDate=today;save()}}
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ascension-progress.json';a.click();URL.revokeObjectURL(a.href)};
+$('export').onclick=async()=>{
+  try{
+    if(window.nativeBackup){
+      await window.nativeBackup(JSON.stringify(state,null,2));
+    }else{
+      alert('Backup feature is not loaded. Please rebuild the app.');
+    }
+  }catch(error){
+    alert('Backup failed: '+error.message);
+  }
+};
 $('reset').onclick=()=>{if(confirm('Reset all saved Season 01 progress? Export first if you want a backup.')){state={day:1,checks:{},feel:{},reminder:'16:00',lastReminderDate:''};save();render()}};
 $('exerciseLibrary').innerHTML=library.map(x=>`<div class="exercise"><b>${x[0]}</b><p>${x[1]} · ${x[2]}</p></div>`).join('');
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();checkReminder();setInterval(checkReminder,60000);
 })();
 </script>
